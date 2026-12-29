@@ -2,19 +2,73 @@ name: Publish widget news
 on:
   push:
     branches: [main]
-    paths: [README.md, '.github/widget-news.cjs', '.github/workflows/widget-news.yml']
+    paths: [README.md, '.github/compare-widgets.py', '.github/widget-news.cjs', '.github/workflows/widget-news.yml']
   release:
     types: [published, edited, unpublished, deleted]
   schedule:
     - cron: '21 */6 * * *'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: public-widget-news
   cancel-in-progress: false
 jobs:
+  compare:
+    runs-on: ubuntu-latest
+    outputs:
+      has_diff: ${{ steps.artifact.outputs.artifact-id != '' }}
+    timeout-minutes: 14
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify builds that still need a comparison
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.modified, '.github/workflows/widget-news.yml')) }}
+        run: |
+          cp widget-news.json prior.json
+          gh api --paginate --slurp 'repos/m2njoy/widget-releases/releases?per_page=100' >releases.json
+          node .github/widget-news.cjs <releases.json
+          if git diff HEAD^ HEAD --name-only | grep -Eq '^\.github/(compare-widgets.py|widget-news.cjs|workflows/widget-news.yml)$' && [ "${{ github.event_name }}" = push ]; then BASELINE=true; fi
+          echo "baseline=$BASELINE" >> "$GITHUB_OUTPUT"
+          node <<'JS' >> "$GITHUB_OUTPUT"
+          const rows=require('./.github/widget-news.cjs').enrich(require('./widget-news.json'),require('./prior.json'));
+          const needed=rows.some((r,i)=>!r.notes.length&&!r.comparedTo&&rows.slice(i+1).some(p=>p.app===r.app));
+          console.log('needed='+needed)
+          JS
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.needed == 'true' || steps.plan.outputs.baseline == 'true'
+        with:
+          python-version: '3.12'
+      - name: Compare UI code without executing downloads
+        if: steps.plan.outputs.needed == 'true' || steps.plan.outputs.baseline == 'true'
+        env:
+          CHECK_BASELINE: ${{ steps.plan.outputs.baseline }}
+        run: |
+          python -m pip install --disable-pip-version-check tree-sitter==0.25.2 tree-sitter-c-sharp==0.23.1 tree-sitter-javascript==0.23.1
+          npm install --ignore-scripts --no-audit --no-fund @electron/asar@3.4.1
+          dotnet tool install --tool-path "$RUNNER_TEMP/tools" ilspycmd --version 9.1.0.7988
+          export PATH="$RUNNER_TEMP/tools:$PATH"
+          python .github/compare-widgets.py
+      - uses: actions/upload-artifact@v4
+        id: artifact
+        if: always() && !cancelled() && hashFiles('diffs.json') != ''
+        with:
+          name: widget-areas
+          path: diffs.json
+          retention-days: 1
   news:
+    needs: compare
+    if: always() && !cancelled()
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,6 +76,10 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        if: needs.compare.outputs.has_diff == 'true'
+        with:
+          name: widget-areas
       - name: Build the studio feed from published downloads
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,7 +90,7 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git switch --detach origin/main
-            gh api --paginate --slurp 'repos/m2njoy/widget-releases/releases?per_page=100' | node .github/widget-news.cjs
+            gh api --paginate --slurp 'repos/m2njoy/widget-releases/releases?per_page=100' | node .github/widget-news.cjs --publish
             git add widget-news.json
             git diff --cached --quiet && exit 0
             git commit -m 'Refresh public widget update history'
