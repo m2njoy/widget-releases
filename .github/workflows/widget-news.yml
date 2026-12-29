@@ -1,0 +1,42 @@
+name: Publish widget news
+on:
+  push:
+    branches: [main]
+    paths: [README.md, '.github/widget-news.cjs', '.github/workflows/widget-news.yml']
+  release:
+    types: [published, edited, unpublished, deleted]
+  schedule:
+    - cron: '21 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-widget-news
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Build the studio feed from published downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git switch --detach origin/main
+            gh api --paginate --slurp 'repos/m2njoy/widget-releases/releases?per_page=100' | node .github/widget-news.cjs
+            git add widget-news.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'Refresh public widget update history'
+            git push origin HEAD:main && exit 0
+            sleep 4
+          done
+          exit 1
