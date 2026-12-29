@@ -1,0 +1,64 @@
+name: Widget screenshots
+on:
+  push:
+    branches: [main]
+    paths: [README.md, '.github/workflows/previews.yml', '.github/render/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: widget-previews
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render published timer with sample data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $readme = Get-Content README.md -Raw
+          if ($readme -notmatch '<!-- widget1\|side-timer\|\d+\|([a-f0-9]{64})\|[a-f0-9]{64}\|(windows-[0-9a-f-]+)\|') { throw 'Missing timer release' }
+          $hash = $Matches[1]
+          $tag = $Matches[2]
+          $dest = (New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/timer").FullName
+          Invoke-WebRequest "https://github.com/m2njoy/widget-releases/releases/download/$tag/SideTimer.exe" -OutFile "$dest/SideTimer.exe"
+          if ((Get-FileHash "$dest/SideTimer.exe").Hash -ne $hash) { throw 'File mismatch' }
+          $proc = Start-Process "$dest/SideTimer.exe" -ArgumentList '--preview', "$dest/screens" -WorkingDirectory $dest -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Preview failed' }
+          New-Item -ItemType Directory -Path previews/timer -Force
+          foreach ($name in 'widget','widget-dark','clock','cards') {
+            Copy-Item "$dest/screens/$name.png" "previews/timer/$name.png"
+          }
+          Set-Content previews/timer/version.txt $tag -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: previews/
+          retention-days: 2
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: previews
+          path: previews/
+      - name: Publish only the matching preview images
+        run: |
+          set -eu
+          tag=$(tr -d '\r\n' < previews/timer/version.txt)
+          grep -Fq "/$tag/SideTimer.exe" README.md
+          git config user.name github-actions[bot]
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add previews/timer/{widget,widget-dark,clock,cards}.png previews/timer/version.txt
+          git diff --cached --quiet || (git commit -m "Update timer screenshots" && git push origin HEAD:main)
