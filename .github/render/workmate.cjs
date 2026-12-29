@@ -12,4 +12,11 @@ await p.waitForFunction(()=>document.querySelector('#remain')?.textContent.trim(
 if(!await p.locator('#p-'+t).isVisible())throw Error('Missing '+t);
 await p.screenshot({path:'previews/workmate/work-'+t+(dark?'-dark':'')+'.png',animations:'disabled'});
 }
+for(const [name,button,panel] of [['extra','openExtra','extraSheet'],['settings','btnSettings','settings'],['colors','btnColors','colors']]){
+  await p.reload();
+  await p.locator('#'+button).click({timeout:5000});
+  await p.locator('#'+panel).waitFor({state:'visible',timeout:3000});
+  await p.evaluate(()=>document.fonts.ready);
+  await p.screenshot({path:'previews/workmate/work-'+name+(dark?'-dark':'')+'.png',animations:'disabled'});
+}
 }}finally{await b.close()}})()

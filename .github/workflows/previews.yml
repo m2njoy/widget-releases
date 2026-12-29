@@ -56,7 +56,7 @@ jobs:
           $proc = Start-Process "$dest/SideTimer.exe" -ArgumentList '--preview', "$dest/screens" -WorkingDirectory $dest -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw 'Preview failed' }
           New-Item -ItemType Directory -Path previews/timer -Force
-          foreach ($name in 'widget','widget-dark','clock','cards') {
+          foreach ($name in 'widget','widget-dark','clock','cards','edit','popup') {
             Copy-Item "$dest/screens/$name.png" "previews/timer/$name.png"
           }
           Set-Content previews/timer/version.txt $tag -Encoding ascii
@@ -128,6 +128,6 @@ jobs:
           done
           git config user.name github-actions[bot]
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add previews/timer/{widget,widget-dark,clock,cards}.png previews/timer/version.txt
-          git add previews/workmate/work-{calendar,memo,todo,goal}{,-dark}.png previews/workmate/version.txt
+          git add previews/timer/{widget,widget-dark,clock,cards,edit,popup}.png previews/timer/version.txt
+          git add previews/workmate/work-{calendar,memo,todo,goal,extra,settings,colors}{,-dark}.png previews/workmate/version.txt
           git diff --cached --quiet || (git commit -m "Update widget screenshots" && git push origin HEAD:main)
