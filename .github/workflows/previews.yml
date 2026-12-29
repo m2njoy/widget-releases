@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: [README.md, '.github/workflows/previews.yml', '.github/render/**']
+  schedule:
+    - cron: '37 */6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +12,28 @@ concurrency:
   group: widget-previews
   cancel-in-progress: true
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      timer: ${{ steps.changes.outputs.timer }}
+      workmate: ${{ steps.changes.outputs.workmate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: changes
+        run: |
+          for key in timer workmate; do
+            file=Workmate.exe
+            if [ "$key" = timer ]; then file=SideTimer.exe; fi
+            tag=$(tr -d '\r\n' < "previews/$key/version.txt" || true)
+            if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "${{ github.event_name }}" = push ] || [ -z "$tag" ] || ! grep -Fq "/$tag/$file" README.md; then
+              echo "$key=yes" >> "$GITHUB_OUTPUT"
+            fi
+          done
   render:
+    needs: check
+    if: needs.check.outputs.timer == 'yes' || needs.check.outputs.workmate == 'yes'
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -18,6 +41,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Render published timer with sample data
+        id: timer
+        if: needs.check.outputs.timer == 'yes'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -36,6 +61,8 @@ jobs:
           }
           Set-Content previews/timer/version.txt $tag -Encoding ascii
       - name: Render Workmate from the verified portable package
+        id: workmate
+        if: always() && !cancelled() && needs.check.outputs.workmate == 'yes'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -59,13 +86,23 @@ jobs:
           node .github/render/workmate.cjs "$dest/ui/src/index.html"
           if ($LASTEXITCODE) { throw 'Workmate capture failed' }
           Set-Content previews/workmate/version.txt $tag -Encoding ascii
+      - name: Stage only successful captures
+        if: always() && !cancelled()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path staged
+          if ('${{ steps.timer.outcome }}' -eq 'success') { Move-Item previews/timer staged/timer }
+          if ('${{ steps.workmate.outcome }}' -eq 'success') { Move-Item previews/workmate staged/workmate }
       - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
         with:
           name: previews
-          path: previews/
+          path: staged/
+          if-no-files-found: error
           retention-days: 2
   publish:
     needs: render
+    if: always() && !cancelled() && needs.render.result != 'skipped'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -76,14 +113,19 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: previews
-          path: previews/
+          path: staged/
       - name: Publish only the matching preview images
         run: |
           set -eu
-          tag=$(tr -d '\r\n' < previews/timer/version.txt)
-          grep -Fq "/$tag/SideTimer.exe" README.md
-          work=$(tr -d '\r\n' < previews/workmate/version.txt)
-          grep -Fq "/$work/Workmate.exe" README.md
+          for key in timer workmate; do
+            if [ ! -f "staged/$key/version.txt" ]; then continue; fi
+            file=Workmate.exe
+            if [ "$key" = timer ]; then file=SideTimer.exe; fi
+            tag=$(tr -d '\r\n' < "staged/$key/version.txt")
+            grep -Fq "/$tag/$file" README.md
+            mkdir -p "previews/$key"
+            cp "staged/$key/"*.png "staged/$key/version.txt" "previews/$key/"
+          done
           git config user.name github-actions[bot]
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add previews/timer/{widget,widget-dark,clock,cards}.png previews/timer/version.txt
