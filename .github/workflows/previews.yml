@@ -35,6 +35,30 @@ jobs:
             Copy-Item "$dest/screens/$name.png" "previews/timer/$name.png"
           }
           Set-Content previews/timer/version.txt $tag -Encoding ascii
+      - name: Render Workmate from the verified portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $readme = Get-Content README.md -Raw
+          if ($readme -notmatch '<!-- widget1\|workmate-widget\|\d+\|([a-f0-9]{64})\|[a-f0-9]{64}\|(windows-[0-9a-f-]+)\|') { throw 'Missing Workmate release' }
+          $hash = $Matches[1]
+          $tag = $Matches[2]
+          $dest = (New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/workmate").FullName
+          Invoke-WebRequest "https://github.com/m2njoy/widget-releases/releases/download/$tag/Workmate.exe" -OutFile "$dest/Workmate.exe"
+          if ((Get-FileHash "$dest/Workmate.exe").Hash -ne $hash) { throw 'File mismatch' }
+          7z x "$dest/Workmate.exe" "-o$dest/portable" -y
+          $archive = Get-ChildItem "$dest/portable" -Filter '*.7z' -Recurse | Sort-Object Length -Descending | Select-Object -First 1
+          if ($archive) { 7z x $archive.FullName "-o$dest/app" -y }
+          $asar = Get-ChildItem $dest -Filter app.asar -Recurse | Select-Object -First 1
+          if (!$asar) { throw 'Missing packaged UI' }
+          npm install --no-audit --ignore-scripts --no-fund playwright-core@1.55.0 @electron/asar@3.4.1
+          if ($LASTEXITCODE) { throw 'Renderer dependencies failed' }
+          node_modules/.bin/asar.cmd extract $asar.FullName "$dest/ui"
+          if (!(Test-Path "$dest/ui/src/index.html")) { throw 'Missing Workmate UI' }
+          New-Item -ItemType Directory -Path previews/workmate -Force
+          node .github/render/workmate.cjs "$dest/ui/src/index.html"
+          if ($LASTEXITCODE) { throw 'Workmate capture failed' }
+          Set-Content previews/workmate/version.txt $tag -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: previews
@@ -58,7 +82,10 @@ jobs:
           set -eu
           tag=$(tr -d '\r\n' < previews/timer/version.txt)
           grep -Fq "/$tag/SideTimer.exe" README.md
+          work=$(tr -d '\r\n' < previews/workmate/version.txt)
+          grep -Fq "/$work/Workmate.exe" README.md
           git config user.name github-actions[bot]
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add previews/timer/{widget,widget-dark,clock,cards}.png previews/timer/version.txt
-          git diff --cached --quiet || (git commit -m "Update timer screenshots" && git push origin HEAD:main)
+          git add previews/workmate/work-{calendar,memo,todo,goal}{,-dark}.png previews/workmate/version.txt
+          git diff --cached --quiet || (git commit -m "Update widget screenshots" && git push origin HEAD:main)
