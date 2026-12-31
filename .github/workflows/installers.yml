@@ -1,0 +1,31 @@
+name: Windows installers
+on:
+  push:
+    branches: [main]
+    paths: ['installer/**', '.github/workflows/installers.yml']
+  workflow_run:
+    workflows: ['Publish verified Windows widget']
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: windows-setups
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Compile, test install and publish matching installers
+        working-directory: installer
+        run: python -X utf8 publish.py
+        env:
+          GH_TOKEN: ${{ github.token }}

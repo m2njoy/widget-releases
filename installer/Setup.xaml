@@ -1,0 +1,38 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="White" BorderBrush="#BDBFD3" CornerRadius="14" BorderThickness="1" TextElement.FontFamily="Malgun Gothic" TextElement.FontSize="14" TextElement.Foreground="#101117" TextOptions.TextFormattingMode="Display">
+<Border.Resources>
+<Style TargetType="Button">
+<Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#BFC1CC"/><Setter Property="Height" Value="36"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" RenderTransformOrigin=".5,.5"><Border.RenderTransform><ScaleTransform/></Border.RenderTransform><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#549BFF"/><Setter TargetName="Box" Property="Opacity" Value=".84"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".95" ScaleY=".95"/></Setter.Value></Setter></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="CheckBox"><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+<StackPanel Orientation="Horizontal" Background="Transparent"><Border x:Name="Tick" Background="White" BorderBrush="#A7ACBB" BorderThickness="1" Width="20" Height="20" CornerRadius="5" Margin="0,0,10,0"><Path x:Name="Mark" Visibility="Hidden" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,5 L4,9 12,0" Stroke="White" StrokeThickness="2" StrokeLineJoin="Round"/></Border><ContentPresenter VerticalAlignment="Center"/></StackPanel>
+<ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Tick" Property="Background" Value="#0069F6"/><Setter TargetName="Tick" Property="BorderBrush" Value="#0069F6"/><Setter TargetName="Mark" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tick" Property="BorderBrush" Value="#0069F6"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
+</Border.Resources>
+<Grid>
+<Border x:Name="Header" Height="36" VerticalAlignment="Top" Background="#F9F9FD" BorderBrush="#E1E2EC" BorderThickness="0,0,0,1" CornerRadius="14,14,0,0"><Grid>
+<TextBlock Text="m2njoy studio" FontFamily="Segoe UI" FontSize="15" VerticalAlignment="Center" Margin="16,0"/>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="Min" Background="Transparent" BorderBrush="Transparent" Width="43" Height="34" AutomationProperties.Name="최소화"><Path Data="M0,0 H12" Stroke="Black"/></Button><Button x:Name="Quit" Background="Transparent" BorderBrush="Transparent" Width="46" Height="34" AutomationProperties.Name="닫기"><Path Data="M0,0 L11,11 M0,11 L11,0" Stroke="Black"/></Button></StackPanel></Grid></Border>
+<Grid Width="104" Height="104" VerticalAlignment="Top" Margin="0,76,0,0" x:Name="Hero" RenderTransformOrigin=".5,.5">
+<Image x:Name="Logo"><Image.Effect><DropShadowEffect Color="#8054D8" BlurRadius="18" ShadowDepth="7" Direction="270" Opacity=".33"/></Image.Effect></Image>
+<Border x:Name="Badge" Width="38" Height="38" CornerRadius="19" BorderThickness="3" BorderBrush="White" Background="#006AFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-7,-4" Visibility="Hidden" RenderTransformOrigin=".5,.5"><Path Data="M0,7 L6,13 17,1" Stroke="White" StrokeThickness="3" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+</Grid>
+<Grid x:Name="Body" Margin="26,192,26,68">
+<StackPanel HorizontalAlignment="Center"><TextBlock x:Name="Heading" TextAlignment="Center" FontSize="30" FontWeight="Bold"/><TextBlock x:Name="Sub" Margin="0,6" TextAlignment="Center" FontSize="17" Foreground="#43495A"/></StackPanel>
+<StackPanel x:Name="Options" Margin="0,84,0,0">
+<TextBlock Text="설치 위치" FontWeight="Bold" Margin="0,0,0,6"/>
+<Border BorderBrush="#B8BCCA" BorderThickness="1" CornerRadius="6" Height="31"><DockPanel><Button DockPanel.Dock="Right" Width="43" Height="29" x:Name="Browse" AutomationProperties.Name="설치 폴더 선택" BorderBrush="Transparent"><Path Data="M0,0 H6 L9,3 H16 V13 H0 Z M0,5 H16" Stroke="#32394A" StrokeLineJoin="Round" StrokeThickness="1.3"/></Button><Border DockPanel.Dock="Right" Width="1" Background="#B8BCCA"/><TextBox x:Name="Location" FontFamily="Segoe UI" FontSize="15" VerticalContentAlignment="Center" Padding="8,0" BorderThickness="0" AutomationProperties.Name="설치 위치"/></DockPanel></Border>
+<CheckBox x:Name="Desktop" Content="바탕화면에 바로가기 만들기" IsChecked="True" Margin="0,13,0,9"/>
+<CheckBox x:Name="Startup" Content="Windows 시작 시 자동 실행"/>
+</StackPanel>
+<StackPanel x:Name="Progress" Visibility="Collapsed" Margin="0,108,0,0">
+<Grid><TextBlock x:Name="Status" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/><TextBlock x:Name="Percent" HorizontalAlignment="Right" Foreground="#0069FF" FontFamily="Segoe UI" FontWeight="Bold" FontSize="21"/></Grid>
+<Border Background="#E9EDF8" Height="16" CornerRadius="8" Margin="0,9,0,0"><Border x:Name="Bar" Background="#006AFF" Width="0" CornerRadius="8" HorizontalAlignment="Left"/></Border>
+</StackPanel>
+<CheckBox x:Name="Launch" IsChecked="True" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,124,0,0" FontSize="18" FontWeight="Bold"/>
+</Grid>
+<Border VerticalAlignment="Bottom" Height="66" Margin="20,0" BorderBrush="#E3E5EE" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+<Button x:Name="Cancel" Content="취소" Width="90"/><Button x:Name="Next" Content="설치하기" Width="112" Margin="9,0,0,0" Background="#0068F4" BorderBrush="#0068F4" Foreground="White" IsDefault="True"/>
+</StackPanel></Border>
+</Grid></Border>
