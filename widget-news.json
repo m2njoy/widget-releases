@@ -1,6 +1,19 @@
 [
   {
     "app": "workmate",
+    "tag": "windows-2026-12-31-1798695362198-0c4d50ecc28a",
+    "date": "2026-12-31T05:38:54Z",
+    "notes": [
+      "이번 버전에서 달라진 부분이에요.",
+      "• 데이터 백업"
+    ],
+    "comparedTo": "windows-2026-12-31-1798692759361-7c1ac1c8f8c4",
+    "features": [
+      "backup"
+    ]
+  },
+  {
+    "app": "workmate",
     "tag": "windows-2026-12-31-1798692759361-7c1ac1c8f8c4",
     "date": "2026-12-31T04:55:17Z",
     "notes": [
