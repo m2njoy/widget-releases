@@ -1,6 +1,20 @@
 [
   {
     "app": "timer",
+    "tag": "windows-2026-12-31-1798679627627-59f9324c4e3b",
+    "date": "2026-12-31T01:16:29Z",
+    "notes": []
+  },
+  {
+    "app": "workmate",
+    "tag": "windows-2026-12-31-1798679625643-eaeef931f96b",
+    "date": "2026-12-31T01:16:10Z",
+    "notes": [],
+    "comparedTo": "windows-2026-12-31-1798678871684-989b4e160faf",
+    "features": []
+  },
+  {
+    "app": "timer",
     "tag": "windows-2026-12-31-1798678920876-0265ec1140e0",
     "date": "2026-12-31T01:04:52Z",
     "notes": [],
