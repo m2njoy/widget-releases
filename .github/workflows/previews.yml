@@ -47,7 +47,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $readme = Get-Content README.md -Raw
-          if ($readme -notmatch '<!-- widget1\|side-timer\|\d+\|([a-f0-9]{64})\|[a-f0-9]{64}\|(windows-[0-9a-f-]+)\|') { throw 'Missing timer release' }
+          if ($readme -notmatch '<!-- widget[12]\|side-timer\|\d+\|([a-f0-9]{64})\|[a-f0-9]{64}\|(windows-[0-9a-f-]+)\|') { throw 'Missing timer release' }
           $hash = $Matches[1]
           $tag = $Matches[2]
           $dest = (New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/timer").FullName
@@ -67,7 +67,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $readme = Get-Content README.md -Raw
-          if ($readme -notmatch '<!-- widget1\|workmate-widget\|\d+\|([a-f0-9]{64})\|[a-f0-9]{64}\|(windows-[0-9a-f-]+)\|') { throw 'Missing Workmate release' }
+          if ($readme -notmatch '<!-- widget[12]\|workmate-widget\|\d+\|([a-f0-9]{64})\|[a-f0-9]{64}\|(windows-[0-9a-f-]+)\|') { throw 'Missing Workmate release' }
           $hash = $Matches[1]
           $tag = $Matches[2]
           $dest = (New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/workmate").FullName

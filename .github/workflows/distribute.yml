@@ -1,0 +1,26 @@
+name: Publish verified Windows widget
+on:
+  push:
+    tags: ['deliver-workmate-widget-*', 'deliver-side-timer-*']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: publish-widgets
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify release signature and publish only the EXE
+        run: node .github/distribute.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKMATE_TRANSFER: ${{ secrets.WORKMATE_TRANSFER }}
+          SIDETIMER_TRANSFER: ${{ secrets.SIDETIMER_TRANSFER }}
+
