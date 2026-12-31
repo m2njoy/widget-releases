@@ -1,5 +1,10 @@
 name: Publish verified Windows widget
 on:
+  workflow_dispatch:
+    inputs:
+      delivery:
+        type: string
+        required: true
   push:
     tags: ['deliver-workmate-widget-*', 'deliver-side-timer-*']
 permissions:
@@ -20,6 +25,7 @@ jobs:
       - name: Verify release signature and publish only the EXE
         run: node .github/distribute.cjs
         env:
+          DELIVERY_TAG: ${{ inputs.delivery }}
           GH_TOKEN: ${{ github.token }}
           WORKMATE_TRANSFER: ${{ secrets.WORKMATE_TRANSFER }}
           SIDETIMER_TRANSFER: ${{ secrets.SIDETIMER_TRANSFER }}

@@ -1,6 +1,7 @@
 const {execFileSync:run}=require('node:child_process');
 const fs=require('node:fs'), crypto=require('node:crypto'), {Readable}=require('node:stream'),{pipeline}=require('node:stream/promises');
-const {GITHUB_REF_NAME:ref,GITHUB_REPOSITORY:repo,GH_TOKEN}=process.env;
+const {GITHUB_REF_NAME:eventTag,GITHUB_REPOSITORY:repo,GH_TOKEN}=process.env;
+const ref=process.env.DELIVERY_TAG||eventTag;
 const keys=require('./release-keys.json');
 function guard(ok,why){if(!ok)throw Error(why);}
 async function api(endpoint,method='GET',data){
@@ -15,7 +16,10 @@ async function main(){
  guard(match&&repo==='m2njoy/widget-releases','invalid trigger');
  const [,name,stamp]=match;
  const work=name==='workmate-widget',file=work?'Workmate.exe':'SideTimer.exe',label=work?'업무메이트':'타이머';
- const mark=run('git',['tag','-l',ref,'--format=%(contents)'],{encoding:'utf8'}).trim();
+ const tagRef=await api('/git/ref/tags/'+ref);
+ guard(tagRef.object.type==='tag','delivery tag missing');
+ const mark=(await api('/git/tags/'+tagRef.object.sha)).message.trim();
+ guard(mark.length>100,'delivery truncated');
  const blob=Buffer.from(mark,'base64');
  const key=Buffer.from(work?process.env.WORKMATE_TRANSFER:process.env.SIDETIMER_TRANSFER,'base64');
  const decrypt=crypto.createDecipheriv('aes-256-gcm',key,blob.subarray(0,12));
