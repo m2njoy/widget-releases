@@ -37,18 +37,19 @@ class Wizard:Window {
   void Show(string id,bool yes)=>Find<FrameworkElement>(id).Visibility=yes?Visibility.Visible:Visibility.Collapsed;
   Show("Options",!busy&&!done);Show("Launch",done);Show("Badge",done);Show("Progress",busy);
   Show("Next",!busy);Show("Cancel",!done);
-  Txt("Heading").Text=Product.Title+" 설치"+(done?" 완료":busy?" 중":"");
-  Txt("Sub").Text=done?"설치가 완료되었습니다.":busy?"설치가 끝날 때까지 잠시 기다려 주세요.":Info;
+  Txt("Heading").Text=Product.Title+" 통합 설치"+(done?" 완료":busy?" 중":"");
+  Txt("Sub").Text=done?"위젯 관리에서 사용할 위젯을 선택하세요.":busy?"근무 관리와 타이머를 설치하고 있어요.":Info;
   Btn("Next").Content=done?"마침":"설치하기";
   var body=Find<Grid>("Body");var tr=new TranslateTransform();body.RenderTransform=tr;
   tr.BeginAnimation(TranslateTransform.YProperty,Move(10,0,300));body.BeginAnimation(OpacityProperty,Move(0,1,270));
   if(done)Pop("Badge",.1);else Pop("Hero",.90);
  }
  Wizard(){
-  Title=Product.Title+" 설치"; Width=484;Height=484; WindowStyle=WindowStyle.None;AllowsTransparency=true;Background=Brushes.Transparent;
+  Title=Product.Title+" 통합 설치"; Width=484;Height=484; WindowStyle=WindowStyle.None;AllowsTransparency=true;Background=Brushes.Transparent;
   ResizeMode=ResizeMode.CanMinimize;WindowStartupLocation=WindowStartupLocation.CenterScreen;UseLayoutRounding=true;
   Content=ui;
   using(var s=Data("Icon"))Find<Image>("Logo").Source=BitmapFrame.Create(s,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
+  using(var s=Data("TimerIcon"))Find<Image>("TimerLogo").Source=BitmapFrame.Create(s,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
   var prior=GetDir();PathBox.Text=prior??Path.Combine(Environment.GetFolderPath(LocalApplicationData),Id);
   if(prior!=null){PathBox.IsReadOnly=true;Btn("Browse").IsEnabled=false;Box("Startup").IsChecked=Same(Startup()?.Trim('"'),Path.Combine(prior,Exe));Box("Desktop").IsChecked=OwnLink(Link(DesktopDirectory),Path.Combine(prior,Exe));}
   Box("Launch").Content=Product.Title+" 바로 실행";
@@ -73,6 +74,7 @@ class Wizard:Window {
   if(!System.Text.RegularExpressions.Regex.IsMatch(input,@"^[a-zA-Z]:\\")||input.Length>200)throw new IOException("로컬 드라이브의 설치 폴더를 지정해 주세요.");
   string dir=Path.GetFullPath(input).TrimEnd('\\');
   if(dir.Length<4)throw new IOException("설치 전용 폴더를 선택해 주세요.");
+  if(File.Exists(Path.Combine(dir,"SideTimer.exe")) && GetDir()==null)throw new IOException("기존 타이머 폴더와 다른 설치 위치를 선택해 주세요.");
   exe=Path.Combine(dir,Exe);string un=Path.Combine(dir,Remove);
   if(GetDir()==null&&(File.Exists(exe)||File.Exists(un)))throw new IOException("같은 이름의 파일이 있습니다. 새 폴더를 선택해 주세요.");
   Check(exe);Check(un);
@@ -120,14 +122,12 @@ class Wizard:Window {
     string stage=Path.Combine(Path.GetDirectoryName(link),Guid.NewGuid()+".lnk");trash.Add(stage);
     dynamic l=shell.CreateShortcut(stage);l.TargetPath=exe;l.WorkingDirectory=dir;l.IconLocation=exe+",0";l.Save();Swap(link,stage);
    }
-#if WORK
    string profile=Path.Combine(dir,"data"),config=Path.Combine(profile,"window.json");
    if(!Directory.Exists(profile)){Directory.CreateDirectory(profile);undo.Push(()=>Directory.Delete(profile,false));}
    var json=new System.Web.Script.Serialization.JavaScriptSerializer();
    var settings=File.Exists(config)?json.Deserialize<Dictionary<string,object>>(File.ReadAllText(config)):new Dictionary<string,object>();
    settings["autoStart"]=auto;
    string staged=tmp+".json";trash.Add(staged);File.WriteAllText(staged,json.Serialize(settings));Swap(config,staged);
-#endif
    string old=Startup();
    if(auto||Same(old?.Trim('"'),exe)){
     void Set(string val){using(var k=Registry.CurrentUser.CreateSubKey(Auto)){if(val==null)k.DeleteValue(Run,false);else k.SetValue(Run,val);}}
@@ -136,7 +136,7 @@ class Wizard:Window {
    bool add=GetDir()==null;
    if(add)undo.Push(()=>Registry.CurrentUser.DeleteSubKey(Key,false));
    using(var k=Registry.CurrentUser.CreateSubKey(Key)){
-    k.SetValue("DisplayName",Product.Title);k.SetValue("DisplayIcon",exe+",0");k.SetValue("Publisher","m2njoy studio");k.SetValue("InstallLocation",dir);
+    k.SetValue("DisplayName",Product.Title+" (근무 관리 · 타이머)");k.SetValue("DisplayIcon",exe+",0");k.SetValue("Publisher","m2njoy studio");k.SetValue("InstallLocation",dir);
     k.SetValue("UninstallString","\""+un+"\"");k.SetValue("NoModify",1);k.SetValue("NoRepair",1);k.SetValue("EstimatedSize",(int)(Bytes/1024));
    }
    undo.Clear();Report(100,"설치가 완료되었습니다.");await Task.Delay(380);

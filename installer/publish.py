@@ -23,7 +23,7 @@ def publish():
     refs=vs.parents[2]/'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8'
     libs='mscorlib System System.Core System.Web.Extensions System.Xml System.Xaml System.Windows.Forms WindowsBase PresentationCore PresentationFramework Microsoft.CSharp'
     args=[csc,'-utf8output','-codepage:65001','-nologo','-noconfig','-nostdlib','-platform:x64','-optimize+','-deterministic']+['-r:'+str(refs/(lib+'.dll')) for lib in libs.split()]
-    for name,slug,flag in [('SideTimer','side-timer','TIMER'),('Workmate','workmate-widget','WORK')]:
+    for name,slug,flag in [('Workmate','workmate-widget','WORK')]:
         tag,digest=source(readme,slug)
         release='setup-'+tag[8:]+'-'+stamp
         file=name+'-Setup.exe'
@@ -46,15 +46,15 @@ def publish():
                 common.write_text(re.sub(r'Bytes=\d+;',f'Bytes={len(data)};',code))
                 compiler=args+['-target:winexe','-win32icon:'+name+'.ico','-define:'+flag,'Common.cs']
                 call(*compiler,'Remove.cs','-out:remove.exe')
-                call(*compiler,'Setup.cs','-resource:Setup.xaml,View','-resource:'+name+'.png,Icon','-resource:payload.gz,App','-resource:remove.exe,Remove','-out:'+file)
+                call(*compiler,'Setup.cs','-resource:Setup.xaml,View','-resource:'+name+'.png,Icon','-resource:SideTimer.png,TimerIcon','-resource:payload.gz,App','-resource:remove.exe,Remove','-out:'+file)
                 call(*args,'Smoke.cs','-out:Smoke.exe')
                 call(str(Path.cwd()/'Smoke.exe'),file,name,digest,timeout=90)
                 binary=sha(Path(file).read_bytes())
                 if subprocess.run(['gh','release','view',release,'-R',repo],stdout=subprocess.DEVNULL).returncode:
-                    call('gh','release','create',release,file,'-R',repo,'--latest=false','--target','main','-t',name+' Windows Setup','-n',f'Windows x64 · {tag}\n\nSHA-256 {binary}')
+                    call('gh','release','create',release,file,'-R',repo,'--latest=false','--target','main','-t','업무메이트 통합 설치 · 근무 관리와 타이머','-n',f'Windows x64 · Workmate-Setup.exe 하나로 두 위젯을 함께 설치합니다.\n\n{tag}\n\nSHA-256 {binary}')
                 live=api('releases/tags/'+release)
                 assert not live['draft'] and live['assets'][0]['name']==file and live['assets'][0]['digest']=='sha256:'+binary
-                body=json.dumps(dict(tag=release,sha256=binary,source=tag),indent=2)+'\n'
+                body=json.dumps(dict(tag=release,sha256=binary,source=tag,suite=True),indent=2)+'\n'
                 if source(text(api('contents/README.md?ref=main')),slug)!=(tag,digest): continue
                 req=dict(message='Publish '+file,branch='main',content=base64.b64encode(body.encode()).decode())
                 if cached.exists(): req['sha']=api('contents/'+pointer)['sha']
