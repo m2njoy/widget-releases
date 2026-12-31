@@ -6,14 +6,14 @@ Windows용 위젯의 공식 실행 파일을 배포합니다. 아래에서 사�
 - 기존 사용자는 먼저 위젯을 완전히 종료한 뒤 기존 폴더의 실행 파일만 교체하세요. 업무메이트는 기존 파일명이 ‘업무메이트 위젯.exe’라면 내려받은 파일도 같은 이름으로 바꾸세요. 기존 data 폴더는 그대로 유지하세요.
 - 실행할 때와 실행 중 2시간마다 업데이트를 확인합니다. 시스템 트레이의 ‘업데이트 확인’에서 직접 확인할 수도 있습니다.
 
-## [업무메이트 다운로드 · Workmate.exe](https://github.com/m2njoy/widget-releases/releases/download/windows-2026-12-31-1798692759361-7c1ac1c8f8c4/Workmate.exe)
+## [업무메이트 다운로드 · Workmate.exe](https://github.com/m2njoy/widget-releases/releases/download/windows-2026-12-31-1798695362198-0c4d50ecc28a/Workmate.exe)
 
-[배포 기록](https://github.com/m2njoy/widget-releases/releases/tag/windows-2026-12-31-1798692759361-7c1ac1c8f8c4) · 2026-12-31
+[배포 기록](https://github.com/m2njoy/widget-releases/releases/tag/windows-2026-12-31-1798695362198-0c4d50ecc28a) · 2026-12-31
 
 SHA-256  
-7c1ac1c8f8c426110e6694ff66c37a95d352ca4779416709ab98e176e94bba10
+0c4d50ecc28a6459d34c255008082c106101ddb4e96af4561a1c67f1fbba48d1
 
-<!-- widget2|workmate-widget|1798692759361|7c1ac1c8f8c426110e6694ff66c37a95d352ca4779416709ab98e176e94bba10|7c1ac1c8f8c426110e6694ff66c37a95d352ca4779416709ab98e176e94bba10|windows-2026-12-31-1798692759361-7c1ac1c8f8c4|okEM8s5vBgV4M3CvCIpLt0Ol25sMKIDBFcktjOMpjVqQrbbGbcLGxMpMTLGB5JMxTUrUQAxIKNZMHE6W0CSD9ZU01ToUgF+rEP7wJGg4jCE78VWDqE/tbzgYzJyyvvgkH6wB6BM4SSPZgyCEzh9Mr22WMN7KxtucpWd6EesT4A5GCrpno1nz0JoMotTbMixX43wl+GlogCLzdvzIQJZ8lvLBRB6UPPo9rb19C3Vy2JPaKQbGB0rK4Pp2Jw1R7F4Vbx4tPC127uQMtnFvCfHFZ8m9ekgbuffsARJq6szwZ/bRKT8SktgC4sno0ZJucbLTP9OPK2taTylceSVFIJ9n7oIFUfD2pG2dNm03QT3lHH98VXb7utJG1DPu3uCom0VoG8ffHt17gQsaU+WX7REa9IcnJoVrEZ/KiXn5xXOV6a3aI9VJf44z9D6Q46T3QGTmO/yFn4YjpO1C57n7YrgWWSMZzatSBhPea/m95gE1jg7fJOrXhp800pCsN/K/Zl4Z -->
+<!-- widget2|workmate-widget|1798695362198|0c4d50ecc28a6459d34c255008082c106101ddb4e96af4561a1c67f1fbba48d1|0c4d50ecc28a6459d34c255008082c106101ddb4e96af4561a1c67f1fbba48d1|windows-2026-12-31-1798695362198-0c4d50ecc28a|H+KKywn4sj+P+zlGNKuw2xLnm+PSeUI/Bk1FLBoyY6/mAt4uMmfjz/Rr0b54SdM7CCfckAd6B2k+ZzN/TU9/qiRRZpjiotPGVbhbqd4yr7D/d7/+ymtE5CQRpjDcMV1hXJlQ9+QBHCOF/T+khDk0++I0O9Jo2QgFWUercgZ7TcKuwtT9GbMuea4zWHpgccf6Q9MjBizJqb/bSO6AUt5VNVeouypczSDDQrZ28q4mf1fMUUYlCppFzO2qwqI6kgOSn1WNpB+qwlvGxGhzsXIr9YND3d9k0MwYWYR2kCt5zvfWxvte2u7X+nFQD5rk9xaQr/LQuL1yC/AHlV6hswbVswzkqGv+EtKyToMZTQVb+UOp2pA9owOwOrL+Z7V819DftNpNxiUGUj49NJUKPqk5VYOTxr8DOigreKpicKF9DvLFuNUIJdXLanMTBhYCcWqKSgJdqWVekkHajNga0k+Y/xxmNvtq9jf6r2bhbzQYB7Ys0ZgfmGos9wuTUIwb5uWP -->
 
 <!-- widget1|workmate-widget|1798679625643|eaeef931f96b533c449674b557d0f1bed903a5f28b2d64a2de40e039709aa907|eaeef931f96b533c449674b557d0f1bed903a5f28b2d64a2de40e039709aa907|windows-2026-12-31-1798679625643-eaeef931f96b|d3IDYraK5KaAMRwRHFEgY6rBiUwV0FLnddiK0yF1C1AHAheUohU0FUFjtWcjKZKvk1geYoQ/61G2zLpl2HikBnoUxhd24okaf+TOvu2IvZF3QFDI7wsFlwcxMslQcP1VsPkas39TplFVMI7e/pPPBHqlPtchP1+k7mhPY7JNqd7rYciwabLldypbG8ftdc0N9H45uqyV2CG3Utf46HMJYJlEq0HeTS+2soh3yZHEKjxRuP5ji+/PCLUF28IIck3dzMnrDBvozqMhuGIiJni0UcJvxA/CgC5H0H3XAEwrUtG1K7mpn278wD5xCW9wAyHxV7eeFOtwhgVxtd3JF+89HwzSNtNW7aR+KgTxeKaPhRqMvXYNfHg26WAb8dbt5kstQfPiGupbLDZEhk+trVF+LjPEthhFPkPYoYOvH1lal/P7wUNGQaeT9fnwt+H66InAELRnOMk5IZpsgp6m84+jWodLjKtjuWJJ9Jgtdg7gs+0SIOFhaM0aE6GHcMNqQNPW -->
 
