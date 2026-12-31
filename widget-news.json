@@ -3,7 +3,9 @@
     "app": "timer",
     "tag": "windows-2026-12-31-1798678920876-0265ec1140e0",
     "date": "2026-12-31T01:04:52Z",
-    "notes": []
+    "notes": [],
+    "comparedTo": "windows-2026-12-29-1798506967967-5001fbadfe8d",
+    "features": []
   },
   {
     "app": "workmate",
